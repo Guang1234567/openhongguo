@@ -1,0 +1,14 @@
+{
+    "makefile.configureOnOpen": true,
+    "makefile.launchConfigurations": [
+        {
+            "name": "run main",
+            "binaryPath": "${workspaceFolder}/bin/ohg.exe",
+            "cwd": "${workspaceFolder}",
+            "binaryArgs": [
+                "search",
+                "卯卯"
+            ],
+        }
+    ]
+}

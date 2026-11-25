@@ -1,3 +1,11 @@
+ifneq (,$(findstring ;,$(PATH)))
+    EXE_EXT := .exe
+else
+    EXE_EXT :=
+endif
+BUILD_FLAGS := -buildvcs=false -gcflags=all='-N -l'
+
+
 # openhongguo 的统一入口：构建、生成类型和测试。make help 列出所有目标。
 
 # gomobile 和 gobind 装在 GOPATH/bin。
@@ -20,7 +28,7 @@ help: ## 列出所有目标
 build: cli node mobile ## 构建 CLI、Node.js 包和全部移动端包
 
 cli: ## 构建命令行工具 bin/ohg
-	go build -o bin/ohg ./cmd/ohg
+	go build $(BUILD_FLAGS) -o bin/ohg$(EXE_EXT) ./cmd/ohg
 
 node: ## 构建 Node.js 包（wasm）
 	cd bindings/node && npm run build
@@ -59,3 +67,11 @@ test-android: ## 编译 Android 版 core，运行 Kotlin 单元测试并打包 a
 test-ios: ## 编译 iOS 版 core，在 macOS 上运行 Swift 测试
 	bindings/mobile/build.sh ios
 	cd bindings/mobile/ios && swift test
+
+clean:
+	@sh -c "if command -v rm >/dev/null 2>&1; then rm -rf bin/*; else cmd /c del /f /q bin\*; fi"
+
+info:
+	@echo PLATFORM = $(PLATFORM)
+	@echo SHELL    = $(SHELL)
+	@echo MAKE     = $(MAKE)

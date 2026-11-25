@@ -17,3 +17,8 @@ docs/rea/
 
 # 发布产物：上传到 GitHub Release 的文件
 /dist/
+
+cmd/ohg/.OHG_CONFIG_DIR/
+
+.widget_preview/
+.gradle/
