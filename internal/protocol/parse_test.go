@@ -169,6 +169,17 @@ func TestParseSearchReadsBookUserAndPost(t *testing.T) {
 	}
 }
 
+func TestParseSearchSeriesTabKeepsOnlySeries(t *testing.T) {
+	raw := []byte(`{"code":0,"search_tabs":[{"tab_type":11,"data":[{"video_data":{"series_id":"7100000000000501","video_detail":{"series_title":"Fixture Series","series_cover":"https://p.example/cover.jpg","episode_cnt":70}}},{"post_data":{"post_id":"7100000000000502","title":"Fixture Thread"}},{"celebrity_user_list":[{"user_id":7100000000000503,"base_info":{"user_name":"Fixture Reader"}}]}]}]}`)
+	page, err := ParseSearchTab(raw, 11)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(page.Items) != 1 || page.Items[0].ID != "7100000000000501" {
+		t.Fatalf("series tab items = %+v, want only the series", page.Items)
+	}
+}
+
 func fmtUsers(page *CatalogPage) string {
 	if page == nil || len(page.Items) == 0 {
 		return ""

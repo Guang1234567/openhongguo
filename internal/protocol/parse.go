@@ -450,6 +450,11 @@ func ParseSearchTab(raw []byte, tabType int) (*CatalogPage, error) {
 	if env.Code.String() != "" && env.Code.String() != "0" {
 		return nil, fmt.Errorf("search code %s", env.Code.String())
 	}
+	// Series tabs interleave discussion posts and readers among the series
+	// cards: those are items of the 讨论 and 用户 tabs only, with no cover
+	// or episodes, and opening one as a series fails (content_gone).
+	wantUsers := strconv.Itoa(tabType) == SearchTabHgUser
+	wantPosts := strconv.Itoa(tabType) == SearchTabDiscussion
 	page := &CatalogPage{Items: []model.SeriesSummary{}}
 	for _, tab := range env.Tabs {
 		if tab.TabType != tabType {
@@ -493,6 +498,9 @@ func ParseSearchTab(raw []byte, tabType int) (*CatalogPage, error) {
 				appendBook(page, book)
 			}
 			for _, user := range row.Users {
+				if !wantUsers {
+					break
+				}
 				id := user.UserID.String()
 				name := strings.TrimSpace(user.Base.Name)
 				if id == "" || name == "" {
@@ -501,6 +509,9 @@ func ParseSearchTab(raw []byte, tabType int) (*CatalogPage, error) {
 				page.Items = append(page.Items, model.SeriesSummary{ID: id, Title: name})
 			}
 			for _, post := range row.Posts {
+				if !wantPosts {
+					break
+				}
 				id := post.PostID.String()
 				title := strings.TrimSpace(post.Title)
 				if id == "" || title == "" {
