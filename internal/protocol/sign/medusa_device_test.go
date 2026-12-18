@@ -72,8 +72,8 @@ func TestGorgonFlags(t *testing.T) {
 		t.Fatalf("emulator flags changed x-gorgon: %s != %s", got, emulator)
 	}
 	device, _ := hex.DecodeString(xGorgonFlags("a=1", nil, false, 1763460000, 0x1234, medusaDeviceFlags))
-	if device[4] != 0x04 || device[5] != 0x05 {
-		t.Fatalf("flag bytes = %x", device[4:6])
+	if device[4] != 0 || device[5] != 0 {
+		t.Fatalf("flag bytes = %x, want 0000", device[4:6])
 	}
 	if hex.EncodeToString(device[6:]) == emulator[12:] {
 		t.Fatal("flags do not key the cipher")
@@ -83,7 +83,10 @@ func TestGorgonFlags(t *testing.T) {
 func TestSignedRequestsUseTheDeviceLayout(t *testing.T) {
 	pairs := [][2]string{{"device_type", "23127PN0CC"}, {"device_brand", "Xiaomi"}, {"os_version", "14"}, {"version_name", "7.4.3.32"}, {"device_id", "1234567890123456"}}
 	_, headers := SignGET(pairs, 1763460000138, "1234567890123456", "7.4.3.32", nil)
-	if g := headers["x-gorgon"]; g[8:12] != "0405" {
+	if g := headers["x-gorgon"]; g[8:12] != "0000" {
 		t.Fatalf("x-gorgon = %s", g)
+	}
+	if medusaDeviceFlags[0]&0x40 != 0 || medusaDeviceFlags[1]&0x01 != 0 {
+		t.Fatalf("medusaDeviceFlags = %x sets risk bit rejected by playback", medusaDeviceFlags[:2])
 	}
 }
